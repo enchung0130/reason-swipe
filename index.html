@@ -115,6 +115,8 @@ th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:220
     <div class="tile"><b id="nAgree">0</b><span>本來就同意他</span></div>
     <div class="tile"><b id="nNone">0</b><span>兩邊都不買</span></div>
   </div>
+  <div class="group" id="anaWrap"><h2>你的解析</h2><ol id="anaList"></ol></div>
+  <div class="group" id="talkWrap"><h2>帶去討論的三題</h2><ol id="listTalk"></ol></div>
   <div class="group"><h2>你被翻轉的題目</h2><ol id="listFlip"></ol></div>
   <div class="group"><h2>你不能接受的題目</h2><ol id="listRej"></ol></div>
   <p class="credit">題目改寫自提摩太・凱勒《我為什麼相信？》（吳岱璟譯，大田出版）的論點</p>
@@ -254,6 +256,32 @@ function fillOwn(ol, list){
   if (!list.length) { ol.appendChild(el('li', 'none', '沒有')); return; }
   list.forEach(it => { const li = el('li'); li.appendChild(el('div', 'q', it.pq)); li.appendChild(el('div', 'a', it.pa)); ol.appendChild(li); });
 }
+/*ANALYZE_START*/
+function analyze(items, ans){
+  const done = items.filter(it => ans[it.id] && typeof ans[it.id].c === 'boolean');
+  if (!done.length) return { lines: [], talk: [] };
+  const flip = done.filter(it => ans[it.id].r && ans[it.id].c), rej = done.filter(it => ans[it.id].r && !ans[it.id].c);
+  const agree = done.filter(it => !ans[it.id].r && ans[it.id].c).length;
+  const nR = flip.length + rej.length, R = nR / done.length, P = nR ? flip.length / nR : 0, C = (flip.length + agree) / done.length;
+  const lines = [];
+  lines.push(done.length + ' 題裡，你覺得 ' + nR + ' 題的質疑合理。' + (nR ? '這 ' + nR + ' 題當中，他的回答說服了你 ' + flip.length + ' 題。' : ''));
+  if (R >= .5 && P >= .5) lines.push('整體來看：你帶著不少疑問，也常被回答說服。');
+  else if (R >= .5) lines.push('整體來看：多數質疑你覺得有道理，而回答多半沒說服你。');
+  else if (C >= .5) lines.push('整體來看：多數質疑你不覺得成立，作者的回答你大多同意。');
+  else lines.push('整體來看：質疑和回答，你大多都不買單。');
+  const by = {};
+  done.forEach(it => { const b = by[it.topic] || (by[it.topic] = { n: 0, f: 0, r: 0 }); b.n++; const a = ans[it.id]; if (a.r && a.c) b.f++; else if (a.r && !a.c) b.r++; });
+  const rank = k => Object.keys(by).filter(tp => by[tp][k] > 0).sort((x, y) => by[y][k] / by[y].n - by[x][k] / by[x].n || by[y][k] - by[x][k]);
+  const show = k => rank(k).slice(0, 2).map(tp => tp + '（' + by[tp].n + ' 題裡 ' + by[tp][k] + ' 題）').join('、');
+  if (rank('f').length) lines.push('最常被翻轉的主題：' + show('f') + '。');
+  if (rank('r').length) lines.push('最卡的主題：' + show('r') + '。');
+  lines.push('這是你今天作答的整理，不是對你信仰的評斷。');
+  const talk = [];
+  rank('r').forEach(tp => { const x = rej.find(it => it.topic === tp); if (x && talk.length < 3) talk.push(x); });
+  rej.forEach(it => { if (talk.length < 3 && talk.indexOf(it) < 0) talk.push(it); });
+  return { lines: lines, talk: talk };
+}
+/*ANALYZE_END*/
 function showSendStatus(){
   const left = unsent().length, s = $('sendStatus');
   if (left === 0) { s.textContent = '答案已經送出，可以把手機放下了。'; s.className = 'status ok'; $('retry').hidden = true; }
@@ -267,6 +295,10 @@ function showDone(){
   $('nFlip').textContent = flip.length; $('nRej').textContent = rej.length;
   $('nAgree').textContent = agree; $('nNone').textContent = none;
   fillOwn($('listFlip'), flip); fillOwn($('listRej'), rej);
+  const A = analyze(ITEMS, st.ans), al = $('anaList'); al.textContent = '';
+  A.lines.forEach(s => al.appendChild(el('li', '', s)));
+  $('anaWrap').hidden = A.lines.length === 0;
+  $('talkWrap').hidden = A.talk.length === 0; fillOwn($('listTalk'), A.talk);
   showSendStatus(); flush();
   window.scrollTo(0, 0);
 }
