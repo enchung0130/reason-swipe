@@ -261,27 +261,61 @@ function fillOwn(ol, list){
   list.forEach(it => { const li = el('li'); li.appendChild(el('div', 'q', it.pq)); li.appendChild(el('div', 'a', it.pa)); ol.appendChild(li); });
 }
 /*ANALYZE_START*/
+const FAM = { '苦難':'A','地獄與審判':'A','教會的不公':'A','自由':'A','罪':'A','十字架':'A',
+  '科學':'B','聖經':'B','復活':'B','上帝的線索':'B','道德的根基':'B','理性與證明':'B',
+  '唯一的宗教':'C','宗教與福音':'C','懷疑與信仰':'C','三位一體':'C','踏出信仰':'C' };
+const FAM_NAME = { A:'上帝是什麼樣的', B:'有沒有證據', C:'為什麼是基督教' };
+const CORE = [1,4,6,12,14,21,22,25,29,67,69,36,39,42,46,48,51];
+const CONTRAST = {
+  'B>A':'證據這一邊你聽得進去，卡住你的是這位上帝的為人。你的問題比較像：祂如果存在，為什麼這樣做事？',
+  'A>B':'上帝的為人對你說得通，你要的是證據。你的問題比較像：這些是真的嗎？',
+  'C>A':'福音講的恩典你聽得進去，但苦難、審判這些事，讓你沒辦法完全信任這位上帝。',
+  'A>C':'上帝怎麼面對苦難和罪，你覺得說得通；卡住你的是為什麼只能是基督教。',
+  'B>C':'有上帝這件事你覺得有根據，卡住你的是為什麼只能是基督教。',
+  'C>B':'福音本身你聽得進去，卡住你的是它是不是真的。'
+};
 function analyze(items, ans){
   const done = items.filter(it => ans[it.id] && typeof ans[it.id].c === 'boolean');
   if (!done.length) return { lines: [], talk: [] };
-  const flip = done.filter(it => ans[it.id].r && ans[it.id].c), rej = done.filter(it => ans[it.id].r && !ans[it.id].c);
-  const agree = done.filter(it => !ans[it.id].r && ans[it.id].c).length;
-  const nR = flip.length + rej.length, R = nR / done.length, P = nR ? flip.length / nR : 0, C = (flip.length + agree) / done.length;
-  const lines = [];
-  lines.push(done.length + ' 題裡，你覺得 ' + nR + ' 題的質疑合理。' + (nR ? '這 ' + nR + ' 題當中，他的回答說服了你 ' + flip.length + ' 題。' : ''));
-  if (R >= .5 && P >= .5) lines.push('整體來看：你帶著不少疑問，也常被回答說服。');
-  else if (R >= .5) lines.push('整體來看：多數質疑你覺得有道理，而回答多半沒說服你。');
-  else if (C >= .5) lines.push('整體來看：多數質疑你不覺得成立，作者的回答你大多同意。');
-  else lines.push('整體來看：質疑和回答，你大多都不買單。');
+  const is = (it, r, c) => ans[it.id].r === r && ans[it.id].c === c;
+  const flip = done.filter(it => is(it, true, true)), rej = done.filter(it => is(it, true, false));
+  const agree = done.filter(it => is(it, false, true)), none = done.filter(it => is(it, false, false));
   const by = {};
-  done.forEach(it => { const b = by[it.topic] || (by[it.topic] = { n: 0, f: 0, r: 0 }); b.n++; const a = ans[it.id]; if (a.r && a.c) b.f++; else if (a.r && !a.c) b.r++; });
-  const rank = k => Object.keys(by).filter(tp => by[tp][k] > 0).sort((x, y) => by[y][k] / by[y].n - by[x][k] / by[x].n || by[y][k] - by[x][k]);
-  const show = k => rank(k).slice(0, 2).map(tp => tp + '（' + by[tp].n + ' 題裡 ' + by[tp][k] + ' 題）').join('、');
-  if (rank('f').length) lines.push('最常被翻轉的主題：' + show('f') + '。');
-  if (rank('r').length) lines.push('最卡的主題：' + show('r') + '。');
+  done.forEach(it => { const b = by[it.topic] || (by[it.topic] = { n: 0, f: 0, r: 0 }); b.n++; if (is(it, true, true)) b.f++; else if (is(it, true, false)) b.r++; });
+  const rank = k => Object.keys(by).filter(tp => by[tp][k] > 0).sort((x, y) => by[y][k] - by[x][k] || by[y][k] / by[y].n - by[x][k] / by[x].n);
+  const pick = (list, tp) => list.find(it => it.topic === tp && CORE.indexOf(it.id) >= 0) || list.find(it => it.topic === tp);
+  const q = s => s.replace(/[。？！]$/, '').replace(/「/g, '『').replace(/」/g, '』');
+  const lines = [], fT = rank('f'), rT = rank('r');
+  let F = fT[0], X = rT[0];
+  if (F && X && F === X && (fT[1] || rT[1])) {
+    if (fT[1] && (!rT[1] || by[fT[1]].f >= by[rT[1]].r)) F = fT[1]; else X = rT[1];
+  }
+  const fi = F ? pick(flip, F) : null, ri = X ? pick(rej, X) : null;
+  if (fi) lines.push('讓你改變想法的，主要在「' + F + '」。你原本覺得「' + q(fi.pq) + '」有道理，他回答「' + q(fi.pa) + '」，你被說服了。');
+  if (ri) lines.push('沒說服你的，主要在「' + X + '」。你覺得「' + q(ri.pq) + '」有道理，他回答「' + q(ri.pa) + '」，你不接受。');
+  if (fi && ri) {
+    if (F === X) {
+      lines.push('兩邊都落在「' + F + '」：這是你反應最大的主題，有的回答對你成立，有的不成立。');
+      lines.push('值得帶去聊的一個問題：同一個主題裡，說服你的回答和沒說服你的回答，差別在哪？');
+    } else {
+      const a = FAM[F], b = FAM[X];
+      if (a !== b && CONTRAST[a + '>' + b]) lines.push('合起來看：' + CONTRAST[a + '>' + b]);
+      else lines.push('這兩個主題都屬於「' + FAM_NAME[a] + '」這一類問題。同一類裡，有的回答對你成立，有的不成立。');
+      lines.push('值得帶去聊的一個問題：讓你接受「' + F + '」那個回答的理由，為什麼到了「' + X + '」就不夠？');
+    }
+  } else if (ri) {
+    lines.push('你覺得合理的質疑，回答都沒說服你。值得帶去聊的一個問題：什麼樣的回答才會說服你？');
+  } else if (fi) {
+    lines.push('你覺得合理的質疑，回答幾乎都說服了你。值得帶去聊的一個問題：有沒有哪一題，你其實是勉強接受的？');
+  } else if (agree.length >= none.length) {
+    lines.push('多數質疑你一開始就不覺得成立，他的回答你也大多同意，所以這些題目沒有動搖你。值得帶去聊的一個問題：身邊的人如果真的這樣問，你會怎麼回答？');
+  } else {
+    lines.push('多數質疑你不覺得成立，回答也沒說服你。你可能有第三種看法，值得說出來。');
+  }
+  if ((fi || ri) && none.length >= done.length * 0.25) lines.push('另外有不少題，你覺得質疑不成立，回答也沒說服你。這些地方你可能有自己的第三種看法。');
   lines.push('這是你今天作答的整理，不是對你信仰的評斷。');
   const talk = [];
-  rank('r').forEach(tp => { const x = rej.find(it => it.topic === tp); if (x && talk.length < 3) talk.push(x); });
+  rT.forEach(tp => { const x = pick(rej, tp); if (x && talk.length < 3) talk.push(x); });
   rej.forEach(it => { if (talk.length < 3 && talk.indexOf(it) < 0) talk.push(it); });
   return { lines: lines, talk: talk };
 }
