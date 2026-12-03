@@ -431,7 +431,15 @@ function startHost(){
   poll(); setInterval(poll, 4000);
 }
 
-if (HOST_KEY) startHost(); else { load(); save(); render(); flush(); }
+if (HOST_KEY) startHost();
+else {
+  // 網址加 ?reset=1 可以清掉這支手機上的作答，從頭再滑一次
+  if (params.get('reset') === '1') {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + (SESSION !== 'main' ? '?s=' + SESSION : '')); } catch (e) {}
+  }
+  load(); save(); render(); flush();
+}
 </script>
 </body>
 </html>
