@@ -9,16 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#16202B; --muted:#5B6875; --line:#D5DBE2;
-  --accent:#2F5BEA; --yes:#1F8A5B; --no:#C2453D; --answer:#F1F5FF;
+  /* 黑金：炭黑底、象牙字、金色重點，底色沿用《落槌》 */
+  --bg:#191715; --surface:#24211e; --ink:#f3eee6; --muted:#a8a196; --line:#3d3833;
+  --accent:#D2AE6D; --yes:#D2AE6D; --no:#f3eee6; --rej:#ef4f4f; --answer:#2e2a26; --warn:#E0B866;
   --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
   --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#10151B; --surface:#1B2430; --ink:#E9EEF3; --muted:#9AA7B4; --line:#2E3A49;
-    --accent:#86A3FF; --yes:#4CC38A; --no:#F0776D; --answer:#1E2A40; color-scheme:dark;
-  }
+  color-scheme:dark;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{height:100%;margin:0}
@@ -35,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{grid-column:1 / -1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
 .stage{flex:1;min-height:0;display:flex;align-items:stretch}
-.card{position:relative;flex:1;min-width:0;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:12px;overflow:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px rgba(22,32,43,.08);will-change:transform}
+.card{position:relative;flex:1;min-width:0;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:12px;overflow:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px rgba(0,0,0,.35);will-change:transform}
 .card.is-answer{background:var(--answer)}
 .chip{align-self:flex-start;font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .echo{margin:0;font-size:.92rem;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
@@ -59,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .tile b{font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .tile span{font-size:.85rem;color:var(--muted)}
-.tile.good b{color:var(--yes)} .tile.bad b{color:var(--no)}
+.tile.good b{color:var(--yes)} .tile.bad b{color:var(--rej)}
 .group h2{margin:0 0 8px;font-size:1.05rem}
 .group ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .group li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -68,7 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .group .n{font-size:.85rem;font-variant-numeric:tabular-nums}
 .group .none{color:var(--muted);font-size:.9rem}
 .status{font-size:.9rem;border-left:3px solid var(--line);padding-left:10px}
-.status.ok{border-color:var(--yes)} .status.bad{border-color:var(--no)}
+.status.ok{border-color:var(--yes)} .status.bad{border-color:var(--rej)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .act{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);background:var(--surface);font-weight:700}
 .join{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
