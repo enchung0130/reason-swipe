@@ -134,7 +134,7 @@ th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:220
   </div>
   <div class="status" id="hostStatus">連線中…</div>
   <div class="row">
-    <button class="act" id="reveal" type="button">揭曉九題</button>
+    <button class="act" id="reveal" type="button">揭曉</button>
     <button class="act" id="csv" type="button">下載統計</button>
   </div>
   <div id="revealed" hidden>
@@ -367,15 +367,15 @@ let stats = {}, revealed = false;
 function row(id){ return stats[id] || { n: 0, reasonable: 0, convinced: 0, flipped: 0, rejected: 0 }; }
 function picks(){
   const arr = ITEMS.map(it => Object.assign({ it: it }, row(it.id))), used = new Set();
-  const top = (score, tie) => {
+  const top = (score, tie, n) => {
     const c = arr.filter(x => !used.has(x.it.id) && score(x) > 0)
-      .sort((a, b) => score(b) - score(a) || tie(b) - tie(a) || a.it.id - b.it.id).slice(0, 3);
+      .sort((a, b) => score(b) - score(a) || tie(b) - tie(a) || a.it.id - b.it.id).slice(0, n);
     c.forEach(x => used.add(x.it.id)); return c;
   };
   return {
-    flip: top(x => x.flipped, x => x.reasonable),
-    rej: top(x => x.rejected, x => x.reasonable),
-    split: top(x => Math.min(x.flipped, x.rejected), x => x.flipped + x.rejected)
+    flip: top(x => x.flipped, x => x.reasonable, 3),
+    rej: top(x => x.rejected, x => x.reasonable, 3),
+    split: top(x => Math.min(x.flipped, x.rejected), x => x.flipped + x.rejected, 8)
   };
 }
 function fillHost(ol, list){
@@ -418,7 +418,7 @@ function startHost(){
   const url = location.origin + location.pathname + (SESSION !== 'main' ? '?s=' + SESSION : '');
   $('joinUrl').textContent = url;
   try { if (window.QRCode) new QRCode($('qr'), { text: url, width: 148, height: 148 }); else $('qr').hidden = true; } catch(e) { $('qr').hidden = true; }
-  $('reveal').addEventListener('click', () => { revealed = !revealed; $('revealed').hidden = !revealed; $('reveal').textContent = revealed ? '收起' : '揭曉九題'; renderHost(); });
+  $('reveal').addEventListener('click', () => { revealed = !revealed; $('revealed').hidden = !revealed; $('reveal').textContent = revealed ? '收起' : '揭曉'; renderHost(); });
   $('csv').addEventListener('click', () => {
     const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
     const lines = [['題號','主題','質疑','回答','作答','合理','被說服','翻轉','不接受'].map(esc).join(',')];
