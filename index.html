@@ -193,10 +193,14 @@ let flushing = false;
 async function flush(){
   if (flushing) return; flushing = true;
   try{
-    for (const row of unsent()){
-      const r = await api('/rest/v1/responses', row);
-      if (r.ok || r.status === 409) { st.sent[row.item_id] = true; save(); }
-      else throw new Error('HTTP ' + r.status);
+    // 送的過程中又有新答案時，接著送完，不留到下一題
+    let rows;
+    while ((rows = unsent()).length){
+      for (const row of rows){
+        const r = await api('/rest/v1/responses', row);
+        if (r.ok || r.status === 409) { st.sent[row.item_id] = true; save(); }
+        else throw new Error('HTTP ' + r.status);
+      }
     }
   }catch(e){}
   flushing = false;
