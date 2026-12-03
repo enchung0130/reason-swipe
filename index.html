@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>合理嗎？被說服嗎？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#16202B; --muted:#5B6875; --line:#D5DBE2;
+  --accent:#2F5BEA; --yes:#1F8A5B; --no:#C2453D; --answer:#F1F5FF;
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151B; --surface:#1B2430; --ink:#E9EEF3; --muted:#9AA7B4; --line:#2E3A49;
+    --accent:#86A3FF; --yes:#4CC38A; --no:#F0776D; --answer:#1E2A40; color-scheme:dark;
+  }
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.6;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.credit{font-size:.72rem;color:var(--muted);margin:0;text-align:center}
+
+#play{height:100%;max-width:480px;margin:0 auto;padding:14px 16px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
+.top{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px}
+.ask{font-size:1.05rem;font-weight:700;text-wrap:balance}
+.count{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{grid-column:1 / -1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.stage{flex:1;min-height:0;display:flex;align-items:stretch}
+.card{position:relative;flex:1;min-width:0;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:12px;overflow:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px rgba(22,32,43,.08);will-change:transform}
+.card.is-answer{background:var(--answer)}
+.chip{align-self:flex-start;font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.echo{margin:0;font-size:.92rem;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
+.face{font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.quote{margin:0;font-family:var(--font-display);font-weight:500;font-size:clamp(1.2rem,5.4vw,1.6rem);line-height:1.6}
+.src{margin-top:auto;font-size:.78rem;color:var(--muted)}
+.stamp{position:absolute;top:16px;font-weight:700;font-size:1.05rem;padding:2px 12px;border:2px solid currentColor;border-radius:8px;opacity:0;pointer-events:none;background:var(--surface)}
+.stamp.yes{right:16px;color:var(--yes);transform:rotate(8deg)}
+.stamp.no{left:16px;color:var(--no);transform:rotate(-8deg)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{min-height:56px;border-radius:14px;border:2px solid currentColor;background:var(--surface);font-weight:700;font-size:1.05rem}
+.btn.no{color:var(--no)} .btn.yes{color:var(--yes)}
+.btn:active{transform:scale(.98)}
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.76rem;color:var(--muted)}
+.link{background:none;border:0;padding:6px 0;color:var(--accent);font-size:.85rem;text-decoration:underline}
+.link:disabled{color:var(--muted);text-decoration:none;cursor:default}
+
+.page{max-width:640px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:18px}
+.page h1{margin:0;font-family:var(--font-display);font-size:1.5rem;text-wrap:balance}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:.85rem;color:var(--muted)}
+.tile.good b{color:var(--yes)} .tile.bad b{color:var(--no)}
+.group h2{margin:0 0 8px;font-size:1.05rem}
+.group ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.group li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.group .q{font-size:.9rem;color:var(--muted)}
+.group .a{font-family:var(--font-display);font-size:1.02rem}
+.group .n{font-size:.85rem;font-variant-numeric:tabular-nums}
+.group .none{color:var(--muted);font-size:.9rem}
+.status{font-size:.9rem;border-left:3px solid var(--line);padding-left:10px}
+.status.ok{border-color:var(--yes)} .status.bad{border-color:var(--no)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.act{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);background:var(--surface);font-weight:700}
+.join{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.join .url{font-size:.9rem;word-break:break-all;user-select:all;-webkit-user-select:all}
+#qr{background:#fff;padding:8px;border-radius:8px;line-height:0}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:220px}
+</style>
+</head>
+<body>
+
+<main id="play" hidden>
+  <header class="top">
+    <div class="ask" id="ask">這個說法合理嗎？</div>
+    <div class="count"><span id="pos">1</span> / <span id="total"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </header>
+  <section class="stage">
+    <article class="card" id="card" aria-live="polite">
+      <span class="stamp yes" id="stampYes">合理</span>
+      <span class="stamp no" id="stampNo">不合理</span>
+      <span class="chip" id="chip"></span>
+      <p class="echo" id="echo" hidden></p>
+      <span class="face" id="face">有人這樣說</span>
+      <p class="quote" id="quote"></p>
+      <div class="src" id="src"></div>
+    </article>
+  </section>
+  <nav class="controls" aria-label="作答">
+    <button class="btn no" id="btnNo" type="button">不合理</button>
+    <button class="btn yes" id="btnYes" type="button">合理</button>
+  </nav>
+  <div class="under">
+    <button class="link" id="undo" type="button" disabled>回上一步</button>
+    <span>匿名作答，不收名字</span>
+  </div>
+</main>
+
+<section class="page" id="done" hidden>
+  <h1>你滑完了</h1>
+  <div class="status" id="sendStatus">正在送出…</div>
+  <div class="row"><button class="act" id="retry" type="button" hidden>再送一次</button></div>
+  <div class="tiles">
+    <div class="tile good"><b id="nFlip">0</b><span>被翻轉：覺得質疑合理，又被說服</span></div>
+    <div class="tile bad"><b id="nRej">0</b><span>不能接受：覺得質疑合理，沒被說服</span></div>
+    <div class="tile"><b id="nAgree">0</b><span>本來就同意他</span></div>
+    <div class="tile"><b id="nNone">0</b><span>兩邊都不買</span></div>
+  </div>
+  <div class="group"><h2>你被翻轉的題目</h2><ol id="listFlip"></ol></div>
+  <div class="group"><h2>你不能接受的題目</h2><ol id="listRej"></ol></div>
+  <p class="credit">題目改寫自提摩太・凱勒《我為什麼相信？》（吳岱璟譯，大田出版）的論點</p>
+</section>
+
+<section class="page" id="host" hidden>
+  <h1>主持人畫面</h1>
+  <div class="join">
+    <div id="qr"></div>
+    <div><div style="font-size:.85rem;color:var(--muted)">參加的人掃這個，或打開這個網址</div><div class="url" id="joinUrl"></div></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><b id="hStarted">–</b><span>已經開始滑</span></div>
+    <div class="tile good"><b id="hFinished">–</b><span>已經滑完</span></div>
+  </div>
+  <div class="status" id="hostStatus">連線中…</div>
+  <div class="row">
+    <button class="act" id="reveal" type="button">揭曉九題</button>
+    <button class="act" id="csv" type="button">下載統計</button>
+  </div>
+  <div id="revealed" hidden>
+    <div class="group"><h2>最多人被翻轉</h2><ol id="hFlip"></ol></div>
+    <div class="group" style="margin-top:18px"><h2>最多人不能接受</h2><ol id="hRej"></ol></div>
+    <div class="group" style="margin-top:18px"><h2>最分裂</h2><ol id="hSplit"></ol></div>
+    <div class="group" style="margin-top:18px"><h2>全部題目</h2>
+      <div class="tablewrap"><table><thead><tr><th>題號</th><th>質疑</th><th>作答</th><th>合理</th><th>被說服</th><th>翻轉</th><th>不接受</th></tr></thead><tbody id="hTable"></tbody></table></div>
+    </div>
+  </div>
+  <p class="credit">題目改寫自提摩太・凱勒《我為什麼相信？》（吳岱璟譯，大田出版）的論點</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const ITEMS = [{"id":53,"topic":"懷疑與信仰","pq":"科技越發達，宗教就會越沒落，最後消失。","pa":"這個預測沒有成真。學界已經放棄「現代化一定帶來世俗化」的說法。","source":"出自前言"},{"id":1,"topic":"懷疑與信仰","pq":"有信仰的人不應該懷疑，懷疑就是信心不夠。","pa":"信仰需要懷疑。沒被懷疑檢驗過的信仰，像沒有抗體的身體，一遇到打擊就垮。","source":"出自前言"},{"id":2,"topic":"唯一的宗教","pq":"各大宗教其實都差不多，教的都是同一套。","pa":"說「都一樣」的人，自己也有一套對神的看法，而且覺得這套比各宗教都高明。","source":"出自第一章"},{"id":54,"topic":"唯一的宗教","pq":"各宗教像盲人摸象，每個都只摸到真理的一部分。","pa":"說這個故事的人，等於說只有自己看得見整頭象。他正在做他批評別人的事。","source":"出自第一章"},{"id":3,"topic":"唯一的宗教","pq":"你信什麼，只是因為你生在那個文化。這樣的信仰不可能是真理。","pa":"照這樣說，你這個看法也只是你的文化給你的。那我們為什麼要信你？","source":"出自第一章"},{"id":4,"topic":"唯一的宗教","pq":"堅持自己的宗教才對，還想說服別人改信，這很傲慢。","pa":"說這句話的人也在主張自己才對。每個人對宗教的看法都排他，只是方式不同。","source":"出自第一章"},{"id":55,"topic":"唯一的宗教","pq":"宗教是私事。談公共議題的時候，應該把信仰留在家裡。","pa":"做不到。每個人談公共議題，都帶著自己最根本的價值信念，沒信仰的人也一樣。","source":"出自第一章"},{"id":5,"topic":"唯一的宗教","pq":"如果有上帝，做個好人就能上天堂吧。","pa":"上帝的恩典不是給比較有道德的人，是給承認自己做不到、需要被拯救的人。","source":"出自第一章"},{"id":6,"topic":"苦難","pq":"世界上有這麼多毫無道理的苦難，所以沒有上帝。","pa":"你看不出上帝容許這件事的理由，不代表沒有理由。","source":"出自第二章"},{"id":7,"topic":"苦難","pq":"上帝如果這麼有能力，為什麼不讓苦難至少有點意義？","pa":"祂可能有好理由讓苦難繼續，只是你不知道那個理由。","source":"出自第二章"},{"id":8,"topic":"苦難","pq":"世界這麼殘酷、不公平，怎麼可能有上帝？","pa":"你說世界不公平，代表你心裡有一把比大自然更高的尺。那把尺從哪裡來？","source":"出自第二章"},{"id":56,"topic":"苦難","pq":"上帝不阻止苦難，大概是不在乎我們。","pa":"不可能是不在乎。祂自己來到世上，在十字架上受過苦。","source":"出自第二章"},{"id":9,"topic":"苦難","pq":"以後再怎麼快樂，也補償不了現在受的苦。","pa":"苦難不只會結束，還會被徹底翻轉：受過的苦，會讓將來的喜樂更大。","source":"出自第二章"},{"id":10,"topic":"自由","pq":"有人說「這是真理」，其實只是想讓別人聽他的。","pa":"那「所有真理都只是想掌權」這句話，也是想讓別人聽你的。這個說法打到自己了。","source":"出自第三章"},{"id":11,"topic":"自由","pq":"好的團體應該完全包容，對所有人開放。","pa":"任何團體都有共同的信念，那就是界線。有界線，就一定有人進不來。","source":"出自第三章"},{"id":57,"topic":"自由","pq":"基督教把不同文化的人，硬塞進同一個模子。","pa":"基督教到哪裡都融入當地文化，同時保有核心的教義，所以它能傳遍差異很大的各種文化。","source":"出自第三章"},{"id":12,"topic":"自由","pq":"基督教限制人的自由和發展，不讓人自己選擇要信什麼。","pa":"限制不一定是壞事。合乎人本性的限制，反而讓人自由。","source":"出自第三章"},{"id":13,"topic":"自由","pq":"對錯應該由每個人自己決定。","pa":"其實你也相信有一個不是你自己定的標準，而且認為人人都該遵守。","source":"出自第三章"},{"id":58,"topic":"自由","pq":"自由就是沒有任何束縛，想做什麼就做什麼。","pa":"愛一個人就得放棄一些自由，但這是最讓人自由的一種放棄。","source":"出自第三章"},{"id":14,"topic":"教會的不公","pq":"基督教如果是真的，基督徒不是應該比一般人更好嗎？","pa":"教會是醫治罪人的醫院，不是展示聖人的博物館。","source":"出自第四章"},{"id":15,"topic":"教會的不公","pq":"宗教不是都會帶來暴力嗎？","pa":"完全沒有宗教的社會，壓迫起人來一樣兇。","source":"出自第四章"},{"id":16,"topic":"教會的不公","pq":"很多基督徒一談到信仰，就變得自以為是、容不下別人。","pa":"那是因為他們不夠像基督，不是太像基督。","source":"出自第四章"},{"id":59,"topic":"教會的不公","pq":"信仰太認真就會變狂熱，所以信一點就好。","pa":"解藥不是信得少一點，是信得更真、更完整。狂熱的人是信偏了，不是信太多。","source":"出自第四章"},{"id":60,"topic":"教會的不公","pq":"教會歷史上貪權、自私，做過很多壞事。","pa":"你用來批評教會的標準，像反對壓迫、要求公義，正是從基督信仰自己來的。","source":"出自第四章"},{"id":17,"topic":"教會的不公","pq":"教會以前為了利益，支持過奴隸買賣。","pa":"奴隸制後來被廢除，帶頭推動的正是基督徒。","source":"出自第四章"},{"id":18,"topic":"地獄與審判","pq":"憑什麼拿現代西方人的感受，來判定基督教講得對不對？","pa":"如果基督教是真理，它一定會在某些地方冒犯你、糾正你。","source":"出自第五章"},{"id":19,"topic":"地獄與審判","pq":"慈愛的上帝怎麼會發怒？","pa":"祂的怒氣不是亂發脾氣，是恨惡那些正在毀掉祂所愛之人的東西。","source":"出自第五章"},{"id":20,"topic":"地獄與審判","pq":"相信上帝會審判的人，不會真心跟敵人和解。","pa":"相信上帝最後會主持公道，我才放得下報復的念頭。","source":"出自第五章"},{"id":21,"topic":"地獄與審判","pq":"慈愛的上帝和地獄，不可能同時存在。","pa":"地獄就是徹底離開上帝的結果：人失去愛與被愛、感受喜樂的能力。","source":"出自第五章"},{"id":61,"topic":"地獄與審判","pq":"我相信有個慈愛的上帝，但不信聖經講的審判。","pa":"「上帝是愛」這個想法本身就是從聖經來的。只拿愛、丟掉其他部分，沒有根據。","source":"出自第五章"},{"id":62,"topic":"科學","pq":"頂尖科學家大多不信上帝，可見越聰明越不會信。","pa":"這個調查只告訴我們比例，說明不了他們不信的原因是科學。","source":"出自第六章"},{"id":22,"topic":"科學","pq":"科學已經證明沒有神蹟。","pa":"「不可能有神蹟」是哲學上的假設，不是科學發現。","source":"出自第六章"},{"id":63,"topic":"科學","pq":"接受演化論，就不可能再相信上帝。","pa":"有人兩個都接受。相信演化是生物機制，不等於相信世界上只有物質。","source":"出自第六章"},{"id":23,"topic":"科學","pq":"講理性、懂科學的人，不會相信上帝。","pa":"連不少無神論者都不同意這句話。他們認為科學解釋不了一切，科學和信仰可以並存。","source":"出自第六章"},{"id":24,"topic":"科學","pq":"要信基督教，就得相信上帝在幾千年前用六天創造世界。","pa":"不用。基督徒對創世記怎麼讀本來就有不同看法，想認識信仰的人不必先選邊。","source":"出自第六章"},{"id":25,"topic":"聖經","pq":"福音書是事情過了很多年才寫的，內容不可信。","pa":"福音書寫成的時候，見過耶穌的人還在世，內容是照他們的見證記下來的。","source":"出自第七章"},{"id":64,"topic":"聖經","pq":"福音書是教會後來編出來的故事。","pa":"編故事的人不會寫對自己不利的情節，像耶穌求上帝讓祂不要受死。這些被留下來，最合理的解釋是真的發生過。","source":"出自第七章"},{"id":26,"topic":"聖經","pq":"聖經有些教導看起來支持奴隸制、貶低女性。","pa":"聖經時代的奴僕和後來的黑奴不同：主人擁有的是他的勞力，不是他這個人，而且有期限。","source":"出自第七章"},{"id":65,"topic":"聖經","pq":"聖經有些觀念落伍到讓人生氣，所以不可信。","pa":"我們這個時代的價值觀，也不是放到古今中外都對。拿它當唯一標準來判聖經，不見得站得住。","source":"出自第七章"},{"id":27,"topic":"聖經","pq":"聖經對男女角色的看法太過時，所以整本聖經我都沒辦法接受。","pa":"先弄清楚核心的事：耶穌是誰、祂有沒有復活。不要因為次要的爭議，把整本聖經丟掉。","source":"出自第七章"},{"id":28,"topic":"聖經","pq":"聖經裡我只信我喜歡的部分，不喜歡的就不信，這樣不行嗎？","pa":"那樣的上帝永遠不會反對你，是照你的喜好訂做的。你沒辦法跟祂有真實的關係。","source":"出自第七章"},{"id":66,"topic":"理性與證明","pq":"我不信上帝，純粹是理性判斷，沒有私心。","pa":"沒有人完全中立。連無神論的哲學家都承認，他其實希望沒有上帝。","source":"出自休息時間"},{"id":29,"topic":"理性與證明","pq":"太空人上了太空也沒看到上帝，可見沒有上帝。","pa":"這像哈姆雷特跑到城堡頂樓找莎士比亞。上帝如果存在，不會是宇宙裡的一件東西，能拿進實驗室檢驗。","source":"出自休息時間"},{"id":67,"topic":"上帝的線索","pq":"宇宙本來就存在，不需要誰來造。","pa":"宇宙有開始，而有開始的東西都有原因。所以宇宙應該有一個在它之外的原因。","source":"出自第八章"},{"id":30,"topic":"上帝的線索","pq":"宇宙可能有無數個，其中剛好有一個適合生命，不需要上帝。","pa":"沒辦法證明這個宇宙是被設計的，但一口咬定它不是，也不合理。","source":"出自第八章"},{"id":68,"topic":"上帝的線索","pq":"美和感動只是大腦的反應，背後沒有什麼意義。","pa":"站在偉大的藝術或自然景色前，我們心裡知道不只是這樣。","source":"出自第八章"},{"id":31,"topic":"上帝的線索","pq":"人渴望某個東西，不代表那個東西存在。","pa":"人心裡有一種什麼都填不滿的渴望，是天生的。這是上帝存在的一條線索。","source":"出自第八章"},{"id":32,"topic":"上帝的線索","pq":"人會相信上帝，只是演化留下來的習性，不代表上帝存在。","pa":"照這樣說，人的理性也是演化留下來的習性。那用理性推出來的這個結論，為什麼就可信？","source":"出自第八章"},{"id":69,"topic":"道德的根基","pq":"不信上帝，照樣可以堅持人權和道德。","pa":"可以堅持，但說不出根據。那樣的道德信念像浮在半空中，踩不到地。","source":"出自第九章"},{"id":33,"topic":"道德的根基","pq":"誰都不該把自己的道德觀強加給別人，每個人有自己的真理。","pa":"實際上每個人都把某些原則當成絕對的，而且拿來評斷價值觀不同的人。","source":"出自第九章"},{"id":70,"topic":"道德的根基","pq":"人權是社會多數人約定出來的。","pa":"那多數人決定取消某些人的權利時，就沒有理由反對了。人權需要比「多數同意」更穩的根據。","source":"出自第九章"},{"id":34,"topic":"道德的根基","pq":"弱肉強食是自然的。那強的人欺負弱的人，為什麼算錯？","pa":"要說它錯，就得有一個高於自然的對錯標準。只靠自然本身，說不出哪裡錯。","source":"出自第九章"},{"id":35,"topic":"道德的根基","pq":"如果沒有上帝，誰來說哪個選擇比較對？","pa":"你其實知道有上帝，也知道一切是祂給的，只是不肯承認。這樣不誠實。","source":"出自第九章"},{"id":36,"topic":"罪","pq":"罪就是違反上帝的規定。","pa":"罪不只是做壞事。把一件好事（像事業、家庭）當成人生的全部，也是罪。","source":"出自第十章"},{"id":71,"topic":"罪","pq":"我很開明、很包容，這總沒問題吧。","pa":"如果你以自己的開明為傲，就會看不起不開明的人。把任何優點當成自我價值的來源，都會這樣。","source":"出自第十章"},{"id":37,"topic":"罪","pq":"人總有一刻會覺得：我沒有活成我該有的樣子。","pa":"只改行為不夠，要把整個心和人生都轉向上帝。","source":"出自第十章"},{"id":38,"topic":"罪","pq":"基督教是給人生失敗、沒出路的人找安慰用的。","pa":"再成功的事業和家庭，也給不了只有上帝能給的意義、安全感和肯定。","source":"出自第十章"},{"id":39,"topic":"宗教與福音","pq":"為什麼一定要耶穌？別的宗教不行嗎？","pa":"只有耶穌說，祂自己就是拯救，不只是教人怎麼得救。","source":"出自第十一章"},{"id":72,"topic":"宗教與福音","pq":"多做好事，人就會變好。","pa":"為了證明自己而做的好事，除不掉驕傲和自我中心，反而讓它更大。","source":"出自第十一章"},{"id":40,"topic":"宗教與福音","pq":"認真守規矩的宗教人士，應該比沒信仰的人好吧？","pa":"靠守規矩來證明自己的那種宗教，帶來的焦慮、不安和易怒，常常比沒信仰更嚴重。","source":"出自第十一章"},{"id":73,"topic":"宗教與福音","pq":"我認真信上帝、好好做人，上帝就該讓我過得順利。","pa":"耶穌是最正直的人，一生卻貧窮、被排斥、受不公平對待。","source":"出自第十一章"},{"id":41,"topic":"宗教與福音","pq":"得救如果是白白給的，那我不就可以為所欲為？","pa":"如果耶穌真的為我做到這種地步，我就不再只屬於我自己。","source":"出自第十一章"},{"id":42,"topic":"十字架","pq":"基督教的上帝像古代嗜血的神，要有人當祭品才肯息怒。","pa":"上帝沒有把痛苦加在別人身上。祂在十字架上自己承受了世界的痛苦、暴力和邪惡。","source":"出自第十二章"},{"id":74,"topic":"十字架","pq":"原諒就是算了，不用誰付代價。","pa":"真正的原諒一定有人承擔損失：不是對方賠，就是你自己吞下去。","source":"出自第十二章"},{"id":43,"topic":"十字架","pq":"被人傷害了，就該讓對方付出代價。","pa":"用報復討公道，邪惡不會消失。","source":"出自第十二章"},{"id":44,"topic":"十字架","pq":"為什麼一定要講十字架？只說上帝很愛我們不就好了？","pa":"真正能改變人的愛，都是替對方付出代價的愛。","source":"出自第十二章"},{"id":45,"topic":"復活","pq":"耶穌復活這種事，應該由相信的人拿出證據。","pa":"不信的人也有責任解釋：如果沒有復活，基督教是怎麼開始的？","source":"出自第十三章"},{"id":46,"topic":"復活","pq":"古代人比較迷信，所以才那麼容易相信耶穌復活。","pa":"當時的人跟我們一樣清楚，人死了不會活過來。他們並不容易相信這種事。","source":"出自第十三章"},{"id":75,"topic":"復活","pq":"耶穌復活的說法，是事情過了很久才加進去的。","pa":"保羅很早就在公開信裡列出一長串親眼見過的人。如果沒有這些見證人，他不敢這樣寫。","source":"出自第十三章"},{"id":76,"topic":"復活","pq":"門徒太捨不得耶穌，才會說祂復活了。","pa":"當時有好幾個運動的領袖也被處死，卻沒有一群追隨者宣稱自己的領袖復活了。","source":"出自第十三章"},{"id":47,"topic":"復活","pq":"世界最後都會毀滅，人做再多好事也沒有意義。","pa":"如果耶穌真的復活，代表這個世界會被修復，不會被丟掉。現在為人付出就不會白費。","source":"出自第十三章"},{"id":48,"topic":"三位一體","pq":"上帝要人敬拜祂、榮耀祂，這不是很自戀嗎？","pa":"聖父、聖子、聖靈一直是互相成全、抬舉對方。上帝的本性是把自己給出去，不是要人來滿足祂。","source":"出自第十四章"},{"id":49,"topic":"三位一體","pq":"上帝什麼都不缺，為什麼還要創造人？","pa":"祂創造我們，是為了讓我們加入祂裡面那種彼此相愛的關係。書裡把它叫作一場舞。","source":"出自第十四章"},{"id":50,"topic":"三位一體","pq":"基督教講的結局，是靈魂離開世界、飛上天堂吧？","pa":"不是。聖經講的結局是這個世界被修復更新，不是靈魂飄離世界。","source":"出自第十四章"},{"id":77,"topic":"三位一體","pq":"信耶穌就是顧好自己的靈魂，等著上天堂。","pa":"不只這樣。基督徒除了建立教會，還要用公義和服務的行動去建設社會。","source":"出自第十四章"},{"id":78,"topic":"踏出信仰","pq":"耶穌是偉大的道德老師，但不是上帝。","pa":"祂自己說祂是上帝。如果祂不是瘋了，我們就只能接受祂說的，把祂當成人生的中心。","source":"出自後記"},{"id":51,"topic":"踏出信仰","pq":"給我一個無懈可擊的論證，我就信。","pa":"如果上帝給的不是無懈可擊的論證，而是一個無懈可擊的人呢？","source":"出自後記"},{"id":52,"topic":"踏出信仰","pq":"悔改就是把自己做錯的事一條一條列出來認錯。","pa":"真正的悔改，是承認自己最深的問題：一直想靠自己救自己。","source":"出自後記"},{"id":79,"topic":"踏出信仰","pq":"我的信心不夠強，所以大概不行。","pa":"救你的不是信心有多強，是你信的是誰。抓住的樹枝夠牢，手抖也掉不下去。","source":"出自後記"}];
+const SUPA_URL = 'https://whwtfynmbyoioiplvxfy.supabase.co';
+const SUPA_KEY = 'sb_publishable_LfwJkkK01Sce6pB7ZNISgg_3_Cxoh46';
+const params = new URLSearchParams(location.search);
+const SESSION = ((params.get('s') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32)) || 'main';
+const HOST_KEY = params.get('host');
+const $ = id => document.getElementById(id);
+
+function api(path, body){
+  return fetch(SUPA_URL + path, {
+    method: 'POST',
+    headers: { 'apikey': SUPA_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify(body)
+  });
+}
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+/* ---------- 參加者 ---------- */
+const KEY = 'reason-swipe:' + SESSION;
+const st = { pid: null, i: 0, step: 0, ans: {}, sent: {} };
+let busy = false;
+const card = $('card');
+
+function uuid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.pid && s.ans) Object.assign(st, s); }catch(e){}
+  if (!st.pid) st.pid = uuid();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+
+function unsent(){
+  return ITEMS.filter(it => { const a = st.ans[it.id]; return a && typeof a.c === 'boolean' && !st.sent[it.id]; })
+    .map(it => ({ session: SESSION, participant: st.pid, item_id: it.id, reasonable: st.ans[it.id].r, convinced: st.ans[it.id].c }));
+}
+let flushing = false;
+async function flush(){
+  if (flushing) return; flushing = true;
+  try{
+    for (const row of unsent()){
+      const r = await api('/rest/v1/responses', row);
+      if (r.ok || r.status === 409) { st.sent[row.item_id] = true; save(); }
+      else throw new Error('HTTP ' + r.status);
+    }
+  }catch(e){}
+  flushing = false;
+  if (!$('done').hidden) showSendStatus();
+}
+
+function render(){
+  if (st.i >= ITEMS.length) { showDone(); return; }
+  $('done').hidden = true; $('play').hidden = false;
+  const it = ITEMS[st.i], isAnswer = st.step === 1;
+  card.classList.toggle('is-answer', isAnswer);
+  $('chip').textContent = it.topic;
+  $('echo').hidden = !isAnswer; $('echo').textContent = isAnswer ? it.pq : '';
+  $('face').textContent = isAnswer ? '他的回答' : '有人這樣說';
+  $('quote').textContent = isAnswer ? it.pa : it.pq;
+  $('src').textContent = it.source;
+  $('ask').textContent = isAnswer ? '這個回答有說服你嗎？' : '這個說法合理嗎？';
+  $('stampYes').textContent = $('btnYes').textContent = isAnswer ? '被說服' : '合理';
+  $('stampNo').textContent = $('btnNo').textContent = isAnswer ? '沒被說服' : '不合理';
+  $('pos').textContent = st.i + 1; $('total').textContent = ITEMS.length;
+  $('barFill').style.width = ((st.i * 2 + st.step) / (ITEMS.length * 2) * 100) + '%';
+  $('undo').disabled = st.step !== 1;
+  setStamps(0); card.scrollTop = 0;
+}
+function setStamps(dx){
+  const o = Math.min(Math.abs(dx) / 90, 1);
+  $('stampYes').style.opacity = dx > 0 ? o : 0;
+  $('stampNo').style.opacity = dx < 0 ? o : 0;
+}
+function decide(yes){
+  if (busy || st.i >= ITEMS.length) return;
+  busy = true;
+  const it = ITEMS[st.i], dir = yes ? 1 : -1;
+  setStamps(dir * 90);
+  card.style.transition = 'transform .26s ease, opacity .26s ease';
+  card.style.transform = 'translateX(' + (dir * 120) + '%) rotate(' + (dir * 14) + 'deg)';
+  card.style.opacity = '0';
+  setTimeout(() => {
+    if (st.step === 0) { st.ans[it.id] = { r: yes }; st.step = 1; }
+    else { st.ans[it.id].c = yes; st.step = 0; st.i += 1; flush(); }
+    save();
+    card.style.transition = 'none';
+    card.style.transform = 'translateY(16px) scale(.97)';
+    render();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      card.style.transition = 'transform .22s ease, opacity .22s ease';
+      card.style.transform = ''; card.style.opacity = '1'; busy = false;
+    }));
+  }, 250);
+}
+function undo(){
+  if (busy || st.step !== 1) return;
+  delete st.ans[ITEMS[st.i].id]; st.step = 0; save(); render();
+}
+function fillOwn(ol, list){
+  ol.textContent = '';
+  if (!list.length) { ol.appendChild(el('li', 'none', '沒有')); return; }
+  list.forEach(it => { const li = el('li'); li.appendChild(el('div', 'q', it.pq)); li.appendChild(el('div', 'a', it.pa)); ol.appendChild(li); });
+}
+function showSendStatus(){
+  const left = unsent().length, s = $('sendStatus');
+  if (left === 0) { s.textContent = '答案已經送出，可以把手機放下了。'; s.className = 'status ok'; $('retry').hidden = true; }
+  else { s.textContent = '還有 ' + left + ' 題沒送出去，請確認網路後再送一次。'; s.className = 'status bad'; $('retry').hidden = false; }
+}
+function showDone(){
+  $('play').hidden = true; $('done').hidden = false;
+  const flip = [], rej = []; let agree = 0, none = 0;
+  ITEMS.forEach(it => { const a = st.ans[it.id]; if (!a) return;
+    if (a.r && a.c) flip.push(it); else if (a.r && !a.c) rej.push(it); else if (!a.r && a.c) agree++; else none++; });
+  $('nFlip').textContent = flip.length; $('nRej').textContent = rej.length;
+  $('nAgree').textContent = agree; $('nNone').textContent = none;
+  fillOwn($('listFlip'), flip); fillOwn($('listRej'), rej);
+  showSendStatus(); flush();
+  window.scrollTo(0, 0);
+}
+
+let startX = 0, startY = 0, dx = 0, dragging = false, moved = false;
+card.addEventListener('pointerdown', e => { if (busy) return; dragging = true; moved = false; startX = e.clientX; startY = e.clientY; dx = 0; card.style.transition = 'none'; });
+card.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const mx = e.clientX - startX, my = e.clientY - startY;
+  if (!moved) { if (Math.abs(mx) < 8) return; if (Math.abs(my) > Math.abs(mx)) { dragging = false; return; } moved = true; try { card.setPointerCapture(e.pointerId); } catch(err) {} }
+  dx = mx; card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)'; setStamps(dx);
+});
+function endDrag(){
+  if (!dragging) return; dragging = false;
+  if (moved && Math.abs(dx) > 90) { decide(dx > 0); return; }
+  card.style.transition = 'transform .2s ease'; card.style.transform = ''; setStamps(0);
+}
+card.addEventListener('pointerup', endDrag);
+card.addEventListener('pointercancel', endDrag);
+$('btnYes').addEventListener('click', () => decide(true));
+$('btnNo').addEventListener('click', () => decide(false));
+$('undo').addEventListener('click', undo);
+$('retry').addEventListener('click', flush);
+document.addEventListener('keydown', e => { if ($('play').hidden) return; if (e.key === 'ArrowRight') decide(true); else if (e.key === 'ArrowLeft') decide(false); });
+
+/* ---------- 主持人 ---------- */
+let stats = {}, revealed = false;
+function row(id){ return stats[id] || { n: 0, reasonable: 0, convinced: 0, flipped: 0, rejected: 0 }; }
+function picks(){
+  const arr = ITEMS.map(it => Object.assign({ it: it }, row(it.id))), used = new Set();
+  const top = (score, tie) => {
+    const c = arr.filter(x => !used.has(x.it.id) && score(x) > 0)
+      .sort((a, b) => score(b) - score(a) || tie(b) - tie(a) || a.it.id - b.it.id).slice(0, 3);
+    c.forEach(x => used.add(x.it.id)); return c;
+  };
+  return {
+    flip: top(x => x.flipped, x => x.reasonable),
+    rej: top(x => x.rejected, x => x.reasonable),
+    split: top(x => Math.min(x.flipped, x.rejected), x => x.flipped + x.rejected)
+  };
+}
+function fillHost(ol, list){
+  ol.textContent = '';
+  if (!list.length) { ol.appendChild(el('li', 'none', '還沒有')); return; }
+  list.forEach(x => {
+    const li = el('li');
+    li.appendChild(el('div', 'q', x.it.id + '．' + x.it.pq));
+    li.appendChild(el('div', 'a', x.it.pa));
+    li.appendChild(el('div', 'n', '被翻轉 ' + x.flipped + ' 人　不能接受 ' + x.rejected + ' 人　作答 ' + x.n + ' 人'));
+    ol.appendChild(li);
+  });
+}
+function renderHost(){
+  if (!revealed) return;
+  const p = picks();
+  fillHost($('hFlip'), p.flip); fillHost($('hRej'), p.rej); fillHost($('hSplit'), p.split);
+  const tb = $('hTable'); tb.textContent = '';
+  ITEMS.slice().sort((a, b) => a.id - b.id).forEach(it => {
+    const r = row(it.id), tr = el('tr');
+    [it.id, it.pq, r.n, r.reasonable, r.convinced, r.flipped, r.rejected].forEach(v => tr.appendChild(el('td', '', v)));
+    tb.appendChild(tr);
+  });
+}
+async function poll(){
+  try{
+    const r = await fetch(SUPA_URL + '/rest/v1/rpc/swipe_results', { method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_session: SESSION, p_key: HOST_KEY, p_total: ITEMS.length }) });
+    if (!r.ok) throw new Error(r.status === 400 || r.status === 401 || r.status === 403 ? '金鑰不對，請確認主持人網址' : '連線失敗（' + r.status + '）');
+    const d = await r.json();
+    stats = {}; (d.items || []).forEach(x => { stats[x.item_id] = x; });
+    $('hStarted').textContent = d.participants; $('hFinished').textContent = d.finished;
+    $('hostStatus').textContent = '每 4 秒更新一次'; $('hostStatus').className = 'status ok';
+    renderHost();
+  }catch(e){ $('hostStatus').textContent = e.message || '連線失敗'; $('hostStatus').className = 'status bad'; }
+}
+function startHost(){
+  $('host').hidden = false;
+  const url = location.origin + location.pathname + (SESSION !== 'main' ? '?s=' + SESSION : '');
+  $('joinUrl').textContent = url;
+  try { if (window.QRCode) new QRCode($('qr'), { text: url, width: 148, height: 148 }); else $('qr').hidden = true; } catch(e) { $('qr').hidden = true; }
+  $('reveal').addEventListener('click', () => { revealed = !revealed; $('revealed').hidden = !revealed; $('reveal').textContent = revealed ? '收起' : '揭曉九題'; renderHost(); });
+  $('csv').addEventListener('click', () => {
+    const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const lines = [['題號','主題','質疑','回答','作答','合理','被說服','翻轉','不接受'].map(esc).join(',')];
+    ITEMS.slice().sort((a, b) => a.id - b.id).forEach(it => { const r = row(it.id);
+      lines.push([it.id, it.topic, it.pq, it.pa, r.n, r.reasonable, r.convinced, r.flipped, r.rejected].map(esc).join(',')); });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
+    a.download = 'swipe-' + SESSION + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  poll(); setInterval(poll, 4000);
+}
+
+if (HOST_KEY) startHost(); else { load(); save(); render(); flush(); }
+</script>
+</body>
+</html>
